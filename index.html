@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sin Importar La Distancia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg1: #12070d;
+      --bg2: #2a0f1b;
+      --rose: #ffd3e1;
+      --rose-2: #f4a9c5;
+      --gold: #f1d39c;
+      --text: #fff8fb;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.14);
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Cormorant Garamond", serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(255, 182, 193, 0.14), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 215, 160, 0.12), transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2) 50%, #16070f 100%);
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .bg-glow {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.25;
+      pointer-events: none;
+      animation: floatGlow 8s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    .bg-glow.one {
+      width: 280px;
+      height: 280px;
+      background: #ff8fb8;
+      top: 5%;
+      left: 5%;
+    }
+
+    .bg-glow.two {
+      width: 320px;
+      height: 320px;
+      background: #ffd89a;
+      bottom: 4%;
+      right: 4%;
+      animation-delay: 1.2s;
+    }
+
+    .stars,
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 8px rgba(255,255,255,0.7);
+      animation: twinkle 3.5s infinite ease-in-out;
+    }
+
+    .heart-float {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(255, 192, 203, 0.35);
+      font-size: 14px;
+      animation: rise linear infinite;
+      user-select: none;
+    }
+
+    .screen {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 1s ease, visibility 1s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .welcome-box,
+    .letter {
+      width: min(92vw, 780px);
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.05));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-box {
+      text-align: center;
+      padding: 50px 28px;
+      animation: fadeUp 1.4s ease forwards;
+    }
+
+    .welcome-box::before,
+    .letter::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent, rgba(255,255,255,0.10), transparent);
+      transform: translateX(-100%);
+      animation: shine 5s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .mini-text {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--rose);
+      margin-bottom: 14px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .main-title {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(3rem, 7vw, 5.2rem);
+      line-height: 1.05;
+      color: #fff2f7;
+      font-weight: 400;
+      text-shadow: 0 0 18px rgba(255, 196, 222, 0.18);
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-text {
+      max-width: 520px;
+      margin: 0 auto 30px;
+      font-size: 1.25rem;
+      line-height: 1.7;
+      color: rgba(255, 248, 251, 0.95);
+      position: relative;
+      z-index: 1;
+    }
+
+    .open-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-size: 1.05rem;
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: #2a0f1b;
+      background: linear-gradient(135deg, #ffe2ec, #f1d39c);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.22);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.28);
+    }
+
+    .letter-screen {
+      display: none;
+    }
+
+    .letter-screen.show {
+      display: flex;
+      animation: fadeOnly 0.9s ease;
+    }
+
+    .letter {
+      padding: 34px 28px 34px;
+      animation: fadeUp 1.4s ease forwards;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-line {
+      width: 120px;
+      height: 1px;
+      margin: 0 auto 18px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-label {
+      text-align: center;
+      color: var(--rose);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      font-size: 0.82rem;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-title {
+      text-align: center;
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(2.8rem, 6vw, 4.8rem);
+      font-weight: 400;
+      color: #fff0f6;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .for-text {
+      text-align: center;
+      color: var(--gold);
+      font-size: 1rem;
+      margin-bottom: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .photo-frame {
+      width: min(100%, 290px);
+      margin: 0 auto 26px;
+      padding: 8px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 360px;
+      object-fit: cover;
+      border-radius: 18px;
+    }
+
+    .poem-box {
+      max-width: 580px;
+      margin: 0 auto;
+      text-align: center;
+      font-size: clamp(1.3rem, 2vw, 1.65rem);
+      line-height: 1.95;
+      min-height: auto;
+      max-height: 60vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 6px 10px 6px 6px;
+      white-space: pre-line;
+      color: rgba(255, 248, 251, 0.97);
+      position: relative;
+      z-index: 2;
+      scroll-behavior: smooth;
+    }
+
+    .poem-box::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .poem-box::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.22);
+      border-radius: 10px;
+    }
+
+    .poem-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      animation: blink 0.9s infinite;
+      color: var(--gold);
+    }
+
+    .bottom-message {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 1rem;
+      color: rgba(241, 211, 156, 0.96);
+      opacity: 0;
+      transition: opacity 1s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .bottom-message.show {
+      opacity: 1;
+    }
+
+    .signature {
+      margin-top: 10px;
+      font-family: "Great Vibes", cursive;
+      font-size: 2rem;
+      color: #ffd9e6;
+    }
+
+    .music-note {
+      position: relative;
+      text-align: center;
+      font-size: 0.95rem;
+      color: rgba(255,255,255,0.7);
+      z-index: 3;
+      margin-bottom: 12px;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeOnly {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%); }
+      35% { transform: translateX(100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.7); }
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(0) translateX(0) scale(1);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      to {
+        transform: translateY(-110vh) translateX(20px) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    @keyframes floatGlow {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(12px, -18px) scale(1.06); }
+    }
+
+    @keyframes blink {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    @media (max-width: 600px) {
+      .screen {
+        padding: 18px 14px;
+        min-height: 100vh;
+      }
+
+      .welcome-box,
+      .letter {
+        padding: 28px 18px;
+        border-radius: 24px;
+      }
+
+      .welcome-text {
+        font-size: 1.08rem;
+      }
+
+      .poem-box {
+        max-height: 50vh;
+        font-size: 1.2rem;
+        line-height: 1.85;
+      }
+
+      .photo-frame img {
+        height: 290px;
+      }
+
+      .music-note {
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow one"></div>
+  <div class="bg-glow two"></div>
+
+  <div class="stars" id="stars"></div>
+  <div class="hearts" id="hearts"></div>
+
+  <section class="screen" id="welcomeScreen">
+    <div class="welcome-box">
+      <div class="mini-text">Para alguien muy especial</div>
+      <h1 class="main-title">Ashley</h1>
+      <p class="welcome-text">
+        Hay cosas que ni el tiempo ni la distancia pueden cambiar.
+        Esto es para ti, con todo mi amor.
+      </p>
+      <button class="open-btn" id="openLetterBtn">Abrir mi carta 💌</button>
+    </div>
+  </section>
+
+  <section class="screen letter-screen" id="letterScreen">
+    <div class="letter">
+      <div class="music-note">♫</div>
+
+      <div class="top-line"></div>
+      <div class="top-label">Con amor</div>
+      <h2 class="letter-title">Sin Importar La Distancia</h2>
+      <div class="for-text">Para Ashley ✨</div>
+
+      <div class="photo-frame">
+        <img src="foto.png" alt="Foto especial">
+      </div>
+
+      <div class="poem-box" id="typedPoem"></div>
+
+      <div class="bottom-message" id="bottomMessage">
+        Siempre tú, sin importar los kilómetros.
+        <div class="signature">Te Amo, Mi Vida</div>
+      </div>
+    </div>
+  </section>
+
+  <audio id="bgMusic" loop>
+    <source src="cancion.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const stars = document.getElementById("stars");
+    const hearts = document.getElementById("hearts");
+
+    for (let i = 0; i < 55; i++) {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.style.left = Math.random() * 100 + "%";
+      star.style.top = Math.random() * 100 + "%";
+      star.style.animationDelay = Math.random() * 4 + "s";
+      star.style.opacity = Math.random();
+      star.style.transform = `scale(${0.8 + Math.random() * 1.2})`;
+      stars.appendChild(star);
+    }
+
+    for (let i = 0; i < 22; i++) {
+      const heart = document.createElement("span");
+      heart.className = "heart-float";
+      heart.innerHTML = "❤";
+      heart.style.left = Math.random() * 100 + "%";
+      heart.style.animationDuration = (8 + Math.random() * 7) + "s";
+      heart.style.animationDelay = Math.random() * 8 + "s";
+      heart.style.fontSize = (12 + Math.random() * 18) + "px";
+      hearts.appendChild(heart);
+    }
+
+    const poem = `Ashley, aunque estemos lejos,
+te amo con una locura en calma.
+
+Me enamora tu mente,
+la forma en que miras el mundo,
+la luz tan bonita que llevas en el alma.
+
+Eres tan buena, tan única,
+tan increíble sin darte cuenta,
+y tan hermosa…
+aunque a veces no lo veas como yo.
+
+Y aunque te vayas a España,
+lo nuestro no se queda,
+crece contigo y conmigo.
+
+Porque te amo, Ashley,
+más de lo que las palabras alcanzan…
+sin importar la distancia.`;
+
+    const welcomeScreen = document.getElementById("welcomeScreen");
+    const letterScreen = document.getElementById("letterScreen");
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const typedPoem = document.getElementById("typedPoem");
+    const bottomMessage = document.getElementById("bottomMessage");
+    const bgMusic = document.getElementById("bgMusic");
+
+    let index = 0;
+    let typingStarted = false;
+
+    function typePoem() {
+      if (typingStarted) return;
+      typingStarted = true;
+
+      const cursor = '<span class="cursor">|</span>';
+
+      function write() {
+        if (index < poem.length) {
+          typedPoem.innerHTML =
+            poem.slice(0, index + 1).replace(/\n/g, "<br>") + cursor;
+
+          index++;
+
+          typedPoem.scrollTop = typedPoem.scrollHeight;
+          window.scrollTo({
+            top: document.body.scrollHeight,
+            behavior: "smooth"
+          });
+
+          setTimeout(write, 38);
+        } else {
+          typedPoem.innerHTML = poem.replace(/\n/g, "<br>");
+          typedPoem.scrollTop = typedPoem.scrollHeight;
+          bottomMessage.classList.add("show");
+        }
+      }
+
+      write();
+    }
+
+    openLetterBtn.addEventListener("click", () => {
+      welcomeScreen.classList.add("hidden");
+      letterScreen.classList.add("show");
+
+      setTimeout(() => {
+        letterScreen.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+
+      if (bgMusic) {
+        bgMusic.play().catch(() => {});
+      }
+
+      setTimeout(() => {
+        typePoem();
+      }, 700);
+    });
+  </script>
+</body>
+</html>
